@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ "Create user account" if mode == "register" else "User sign in" }} - AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body class="auth-page">
+  <main class="auth-shell">
+    <section class="auth-card">
+      <div class="brand auth-brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AI Resume Analyzer</h1>
+          <p class="brand-subtitle">{{ "Create your user account" if mode == "register" else "Sign in to analyze your resume" }}</p>
+        </div>
+      </div>
+
+      {% if error %}<div class="auth-error">{{ error }}</div>{% endif %}
+      {% if request.method == "GET" and request.args.get("google") == "not-configured" %}
+      <div class="auth-error">Google sign-in is unavailable because GOOGLE_CLIENT_ID and/or GOOGLE_CLIENT_SECRET is missing. Set both values and restart the app.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "invalid-state" %}
+      <div class="auth-error">Google sign-in expired or could not be verified. Please try again.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "denied" %}
+      <div class="auth-error">Google sign-in was cancelled.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "token-failed" %}
+      <div class="auth-error">Google could not complete sign-in. Check your OAuth credentials and authorized redirect URI.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "profile-failed" %}
+      <div class="auth-error">Could not retrieve your Google profile. Check your internet connection and try again.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "invalid-profile" %}
+      <div class="auth-error">Google did not provide a verified email address. Use a verified Google account and try again.</div>
+      {% elif request.method == "GET" and request.args.get("google") == "failed" %}
+      <div class="auth-error">Google sign-in could not create or retrieve your account. Please try again.</div>
+      {% endif %}
+
+      <form method="post" class="auth-form" action="{{ url_for('register' if mode == 'register' else 'login') }}">
+        {% if mode == "register" %}
+        <label for="name">Full name</label>
+        <input class="input" id="name" name="name" autocomplete="name" required />
+        {% endif %}
+        <label for="email">Email address</label>
+        <input class="input" id="email" name="email" type="email" autocomplete="email" required />
+        <label for="password">Password</label>
+        <div class="auth-password-field">
+        <input class="input" id="password" name="password" type="password" autocomplete="{{ 'new-password' if mode == 'register' else 'current-password' }}" minlength="8" required />
+        <button class="auth-password-toggle" type="button" aria-controls="password" aria-pressed="false">Show</button>
+        </div>
+        {% if mode == "register" %}
+        <label for="confirm_password">Confirm password</label>
+        <div class="auth-password-field">
+          <input class="input" id="confirm_password" name="confirm_password" type="password" autocomplete="new-password" minlength="8" required />
+          <button class="auth-password-toggle" type="button" aria-controls="confirm_password" aria-pressed="false">Show</button>
+        </div>
+        {% endif %}
+        <button class="btn btn-primary auth-submit" type="submit">{{ "Create user account" if mode == "register" else "User sign in" }}</button>
+      </form>
+
+      <div class="auth-divider"><span>or</span></div>
+      {% if google_oauth_configured %}
+      <a class="btn google-btn" href="{{ url_for('google_auth') }}">
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path fill="#4285F4" d="M17.64 9.2c0-.63-.06-1.24-.16-1.84H9v3.48h4.84a4.14 4.14 0 0 1-1.8 2.72v2.26h2.92c1.71-1.57 2.68-3.89 2.68-6.62z"/><path fill="#34A853" d="M9 18c2.43 0 4.47-.8 5.96-2.18l-2.92-2.26c-.8.54-1.84.86-3.04.86-2.35 0-4.33-1.58-5.04-3.71H.96v2.33A9 9 0 0 0 9 18z"/><path fill="#FBBC05" d="M3.96 10.71A5.41 5.41 0 0 1 3.67 9c0-.59.1-1.16.29-1.71V4.96H.96A9 9 0 0 0 0 9c0 1.45.35 2.82.96 4.04l3-2.33z"/><path fill="#EA4335" d="M9 3.58c1.32 0 2.5.45 3.44 1.35l2.58-2.58A8.65 8.65 0 0 0 9 0 9 9 0 0 0 .96 4.96l3 2.33C4.67 5.16 6.65 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </a>
+      {% else %}
+      <button class="btn google-btn" type="button" disabled>Continue with Google</button>
+      <p class="google-setup-help">To enable it, create a Web application OAuth client in Google Cloud and add this authorized redirect URI:<br><code>http://127.0.0.1:5000/auth/google/callback</code><br>Then set both Google OAuth values before starting the app.</p>
+      {% endif %}
+
+      <p class="auth-switch">
+        {% if mode == "register" %}Already have an account? <a href="{{ url_for('login') }}">Sign in</a>
+        {% else %}New here? <a href="{{ url_for('register') }}">Create an account</a>{% endif %}
+      </p>
+    </section>
+  </main>
+  <script>
+    document.querySelectorAll(".auth-password-toggle").forEach((toggle) => {
+      toggle.addEventListener("click", () => {
+        const passwordInput = document.getElementById(toggle.getAttribute("aria-controls"));
+        const isVisible = passwordInput.type === "text";
+        passwordInput.type = isVisible ? "password" : "text";
+        toggle.textContent = isVisible ? "Show" : "Hide";
+        toggle.setAttribute("aria-pressed", String(!isVisible));
+      });
+    });
+  </script>
+</body>
+</html>

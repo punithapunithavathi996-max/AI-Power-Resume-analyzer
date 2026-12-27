@@ -1,0 +1,34 @@
+Karthik Subramanian
+karthik.sub@example.com | +91 98765 43210 | linkedin.com/in/karthik-subramanian | github.com/karthikdata
+
+SUMMARY
+Data Engineer & Applied ML Specialist with 3 years of experience designing ETL data pipelines, analytics dashboards, and NLP models using Python, SQL, Pandas, Apache Spark, and PostgreSQL.
+
+EXPERIENCE
+Data Engineer | MetroCart Analytics | 2022 - Present
+- Built automated ETL data pipelines with Python, Apache Airflow, and PySpark processing 250,000+ daily transactions into Snowflake and PostgreSQL.
+- Reduced nightly batch processing runtime by 54% by refactoring SQL transformations and partitioning Parquet datasets.
+- Developed Power BI and Tableau dashboards enabling leadership to cut inventory stockouts by 18%.
+- Implemented churn prediction models in Scikit-learn and XGBoost improving retention campaign precision by 22%.
+
+Junior Data Analyst | InsightWorks | 2021 - 2022
+- Analyzed A/B testing experiments using Python, Pandas, NumPy, and statistical analysis for 10+ marketing campaigns.
+- Deployed a lightweight Flask reporting API containerized with Docker on GCP.
+
+PROJECTS
+Resume Keyword Matcher (Python, NLP, NumPy, Flask)
+- Implemented a local TF-IDF cosine similarity engine comparing resumes against job descriptions in under 50ms.
+
+EDUCATION
+B.Tech in Information Technology | PSG College of Technology | 2017 - 2021
+
+SKILLS
+Languages: Python, SQL, Bash
+Data & AI: Machine Learning, NLP, Pandas, NumPy, Scikit-learn, XGBoost, ETL, Apache Spark, Apache Airflow, Statistical Analysis, Data Visualization, Snowflake
+Databases: PostgreSQL, MySQL, MongoDB
+Cloud & DevOps: GCP, Docker, Linux, CI/CD
+Frameworks & Tools: Flask, REST API, Git, GitHub, Jira, Agile
+Soft Skills: Communication, Analytical Thinking, Collaboration
+
+CERTIFICATIONS
+Google Professional Data Engineer (2023)

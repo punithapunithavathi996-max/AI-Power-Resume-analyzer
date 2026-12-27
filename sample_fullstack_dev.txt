@@ -1,0 +1,36 @@
+Ananya Raman
+ananya.raman@example.com | +91 98401 23456 | linkedin.com/in/ananya-raman | github.com/ananyaraman
+
+PROFESSIONAL SUMMARY
+Full-Stack Software Engineer with 4+ years of experience building scalable web applications and REST APIs using Python, Flask, FastAPI, React, TypeScript, and PostgreSQL. Delivered cloud-native systems with Docker and AWS while improving API performance and automated test coverage across agile teams.
+
+EXPERIENCE
+Senior Software Engineer | FinPulse Technologies | 2023 - Present
+- Architected and shipped a customer analytics platform using Python, Flask, React, and PostgreSQL serving 45,000+ active users.
+- Optimized SQL queries and introduced Redis caching, reducing average API latency by 48% and database load by 35%.
+- Containerized 6 microservices with Docker and automated CI/CD pipelines via GitHub Actions and AWS EC2/S3, cutting deployment time from 40 minutes to 6 minutes.
+- Mentored 3 junior engineers, led code reviews, and increased pytest unit test coverage from 52% to 91%.
+
+Software Engineer | CloudLeaf Labs | 2021 - 2023
+- Developed REST APIs with FastAPI and Node.js integrated with PostgreSQL and MongoDB for real-time order tracking.
+- Built responsive dashboards in React, JavaScript, HTML5, and CSS3, boosting customer self-service adoption by 28%.
+- Collaborated cross-functionally with product managers and QA in Agile sprints to deliver 14 quarterly milestones with zero critical rollbacks.
+
+PROJECTS
+Smart Invoice Classifier (Python, Flask, NLP, Scikit-learn, Docker)
+- Built an automated invoice triage tool with TF-IDF and Logistic Regression achieving 93% accuracy on 12,000+ documents.
+- Deployed with Docker and documented endpoints using OpenAPI / Swagger.
+
+EDUCATION
+B.E. in Computer Science and Engineering | Anna University | 2017 - 2021
+
+TECHNICAL SKILLS
+Languages: Python, JavaScript, TypeScript, SQL, HTML5, CSS3, Bash
+Frameworks: Flask, FastAPI, React, Node.js, REST API, pytest
+Databases: PostgreSQL, MongoDB, Redis, SQLite
+Cloud & DevOps: AWS, Docker, GitHub Actions, CI/CD, Linux, Nginx
+Tools & Practices: Git, GitHub, Jira, Agile, System Design, Unit Testing, Code Review, Technical Documentation
+Soft Skills: Leadership, Communication, Collaboration, Problem Solving
+
+CERTIFICATIONS
+AWS Certified Developer - Associate (2024)

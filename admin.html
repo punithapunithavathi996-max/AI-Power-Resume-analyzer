@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Admin Dashboard - AI Resume Analyzer</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand"><div class="brand-logo">A</div><div><h1 class="brand-title">Admin Dashboard</h1><p class="brand-subtitle">AI Resume Analyzer</p></div></div>
+      <div class="header-actions">
+        <a class="btn btn-outline-accent" href="{{ url_for('index') }}">Analyzer</a>
+        <a class="btn btn-ghost" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </div>
+  </header>
+  <main class="container main-content">
+    <div class="stats-strip">
+      <div class="stat-pill"><span class="stat-label">Users</span><span class="stat-value">{{ users|length }}</span></div>
+      <div class="stat-pill"><span class="stat-label">Analyzed Resumes</span><span class="stat-value">{{ stats.total }}</span></div>
+      <div class="stat-pill"><span class="stat-label">Average Score</span><span class="stat-value">{{ stats.avg_score }}</span></div>
+      <div class="stat-pill"><span class="stat-label">Top Score</span><span class="stat-value">{{ stats.best_score }}</span></div>
+    </div>
+    <div class="card">
+      <div class="card-header-row"><div><h2>User Accounts</h2><p class="muted">Registered users and their resume activity.</p></div></div>
+      <div class="table-wrap">
+        <table class="data-table">
+          <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Provider</th><th>Analyses</th><th>Created</th></tr></thead>
+          <tbody>
+            {% for user in users %}
+            <tr><td>{{ user.name }}</td><td>{{ user.email }}</td><td><span class="chip {{ 'accent' if user.role == 'admin' else 'matched' }}">{{ user.role }}</span></td><td>{{ user.provider }}</td><td>{{ user.analysis_count }}</td><td>{{ user.created_at[:10] }}</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+</body>
+</html>

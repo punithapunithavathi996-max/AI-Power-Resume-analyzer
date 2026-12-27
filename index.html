@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Resume Analyzer — Local NLP</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/styles.css') }}" />
+</head>
+<body>
+  <header class="app-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <div class="brand-logo" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+            <polyline points="14 2 14 8 20 8"></polyline>
+            <line x1="8" y1="13" x2="16" y2="13"></line>
+            <line x1="8" y1="17" x2="13" y2="17"></line>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">AI Resume Analyzer</h1>
+          <p class="brand-subtitle">Local NLP &bull; Zero API Key &bull; History &amp; Comparison</p>
+        </div>
+      </div>
+
+      <nav class="tab-nav" role="tablist" aria-label="Primary navigation">
+        <button class="tab-btn active" data-tab="analyze" role="tab" aria-selected="true">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+          Analyze
+        </button>
+        <button class="tab-btn" data-tab="history" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+          History
+          <span class="nav-badge" id="history-count-badge">0</span>
+        </button>
+        <button class="tab-btn" data-tab="compare" role="tab" aria-selected="false">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="18" rx="1"/><rect x="14" y="3" width="7" height="12" rx="1"/></svg>
+          Compare
+          <span class="nav-badge accent" id="compare-count-badge" hidden>0</span>
+        </button>
+        <button class="tab-btn" data-tab="cv-maker" role="tab" aria-selected="false">
+          CV Maker
+        </button>
+      </nav>
+
+      <div class="user-menu">
+        {% if session.role == "admin" %}<a class="btn btn-outline-accent" href="{{ url_for('admin') }}">Admin</a>{% endif %}
+        <span class="user-name">{{ session.name }}</span>
+        <a class="btn btn-ghost" href="{{ url_for('logout') }}">Logout</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container main-content">
+    <!-- ==================== ANALYZE TAB ==================== -->
+    <section id="tab-analyze" class="tab-panel active" role="tabpanel">
+      <div class="stats-strip" id="global-stats-strip">
+        <div class="stat-pill">
+          <span class="stat-label">Analyzed Resumes</span>
+          <span class="stat-value" id="stat-total">0</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Average ATS Score</span>
+          <span class="stat-value" id="stat-avg">&mdash;</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">Top Score</span>
+          <span class="stat-value" id="stat-best">&mdash;</span>
+        </div>
+        <div class="stat-pill">
+          <span class="stat-label">JD-Matched Runs</span>
+          <span class="stat-value" id="stat-jd">0</span>
+        </div>
+      </div>
+
+      <div class="card upload-card">
+        <div class="card-header-row">
+          <div>
+            <h2>Analyze One or Multiple Resumes</h2>
+            <p class="muted">Upload PDF, DOCX, or TXT files — or paste resume text. Optionally add a Job Description for TF-IDF &amp; skill-gap matching.</p>
+          </div>
+          <button type="button" class="btn btn-outline-accent" id="btn-run-demo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+            Try 3-Resume Demo
+          </button>
+        </div>
+
+        <form id="analyze-form" novalidate>
+          <div class="analyze-grid">
+            <!-- Left column: Resume Input -->
+            <div class="input-column">
+              <div class="input-mode-toggle" role="group" aria-label="Resume input mode">
+                <button type="button" class="mode-btn active" data-mode="upload">Upload File(s)</button>
+                <button type="button" class="mode-btn" data-mode="paste">Paste Text</button>
+              </div>
+
+              <div id="mode-upload-panel">
+                <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Upload resume files">
+                  <input type="file" id="file-input" name="files" accept=".pdf,.docx,.txt" multiple hidden />
+                  <div class="dropzone-icon" aria-hidden="true">
+                    <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                      <polyline points="17 8 12 3 7 8"/>
+                      <line x1="12" y1="3" x2="12" y2="15"/>
+                    </svg>
+                  </div>
+                  <p class="dropzone-title">Drop PDF, DOCX, or TXT resumes here</p>
+                  <p class="dropzone-sub">or <span class="link-text">browse files</span> &bull; Upload multiple files to auto-rank &amp; compare (max 10 MB)</p>
+                </div>
+                <div class="selected-files" id="selected-files-list"></div>
+              </div>
+
+              <div id="mode-paste-panel" hidden>
+                <label class="field-label" for="resume-text-input">Resume Text</label>
+                <textarea
+                  id="resume-text-input"
+                  class="textarea"
+                  rows="8"
+                  placeholder="Paste full resume text here (name, contact info, summary, experience, skills, education, projects)..."
+                ></textarea>
+              </div>
+
+              <div class="field-group mt-12">
+                <label class="field-label" for="candidate-name-input">Candidate Label <span class="optional-tag">Optional &bull; single resume</span></label>
+                <input
+                  type="text"
+                  id="candidate-name-input"
+                  class="input"
+                  placeholder="Auto-detected from resume if left blank"
+                />
+              </div>
+            </div>
+
+            <!-- Right column: Job Description -->
+            <div class="input-column">
+              <div class="field-group">
+                <div class="label-with-chips">
+                  <label class="field-label" for="job-title-input">Target Role <span class="optional-tag">Optional</span></label>
+                  <div class="template-chips" id="jd-template-chips"></div>
+                </div>
+                <input
+                  type="text"
+                  id="job-title-input"
+                  class="input"
+                  placeholder="e.g., Python Full-Stack Developer"
+                />
+              </div>
+
+              <div class="field-group mt-12">
+                <label class="field-label" for="job-description-input">
+                  Job Description <span class="optional-tag">Optional &bull; enables JD Match % &amp; Skill Gaps</span>
+                </label>
+                <textarea
+                  id="job-description-input"
+                  class="textarea"
+                  rows="9"
+                  placeholder="Paste the target job description here to compute TF-IDF cosine similarity, matched skills, missing skills, and missing keywords..."
+                ></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <span class="privacy-note">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+              100% local processing &mdash; resumes never leave your machine.
+            </span>
+            <div class="action-buttons">
+              <button type="button" class="btn btn-ghost" id="btn-reset-form">Clear</button>
+              <button type="submit" class="btn btn-primary" id="btn-analyze-submit">
+                <span class="btn-label">Analyze Resume</span>
+                <span class="spinner" hidden aria-hidden="true"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+      </div>
+
+      <!-- Batch summary banner (shown when >1 resume analyzed at once) -->
+      <div id="batch-summary-container" hidden></div>
+
+      <!-- Analysis result container -->
+      <div id="analysis-result-container"></div>
+    </section>
+
+    <!-- ==================== HISTORY TAB ==================== -->
+    <section id="tab-history" class="tab-panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Analysis History</h2>
+            <p class="muted">All analyzed resumes are stored locally in SQLite. Select 2&ndash;5 resumes to compare them side by side.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-primary" id="btn-compare-from-history" disabled>
+              Compare Selected (<span id="history-selected-count">0</span>)
+            </button>
+            <button type="button" class="btn btn-danger-ghost" id="btn-clear-history">Clear History</button>
+          </div>
+        </div>
+
+        <div class="filter-bar">
+          <input
+            type="search"
+            id="history-search"
+            class="input search-input"
+            placeholder="Search by candidate, file name, or target role..."
+          />
+          <select id="history-grade-filter" class="select" aria-label="Filter by grade">
+            <option value="">All Grades</option>
+            <option value="A+">Grade A+</option>
+            <option value="A">Grade A</option>
+            <option value="B+">Grade B+</option>
+            <option value="B">Grade B</option>
+            <option value="C">Grade C</option>
+            <option value="D">Grade D</option>
+          </select>
+          <select id="history-jd-filter" class="select" aria-label="Filter by JD match">
+            <option value="">All Types</option>
+            <option value="with_jd">With JD Match</option>
+            <option value="general">General ATS Check</option>
+          </select>
+          <select id="history-sort" class="select" aria-label="Sort history">
+            <option value="newest">Newest First</option>
+            <option value="highest">Highest Score</option>
+            <option value="jd_match">Best JD Match</option>
+            <option value="lowest">Lowest Score</option>
+            <option value="oldest">Oldest First</option>
+          </select>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="history-table">
+            <thead>
+              <tr>
+                <th class="col-check">
+                  <span class="sr-only">Select</span>
+                </th>
+                <th>Candidate / File</th>
+                <th>Target Role</th>
+                <th>ATS Score</th>
+                <th>JD Match</th>
+                <th>Grade</th>
+                <th>Skills</th>
+                <th>Analyzed</th>
+                <th class="col-actions">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="history-tbody">
+              <tr>
+                <td colspan="9" class="empty-cell">No analyses yet. Analyze a resume or run the 3-Resume Demo!</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPARE TAB ==================== -->
+    <section id="tab-compare" class="tab-panel" role="tabpanel" hidden>
+      <div class="card">
+        <div class="card-header-row">
+          <div>
+            <h2>Multi-Resume Comparison</h2>
+            <p class="muted">Compare 2 to 5 saved resumes side by side across ATS score, JD fit, impact, and skill overlap.</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline-accent" id="btn-export-csv" disabled>
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+              Export CSV
+            </button>
+          </div>
+        </div>
+
+        <div class="compare-picker">
+          <div class="picker-row">
+            <select id="compare-add-select" class="select flex-1" aria-label="Add resume to compare">
+              <option value="">+ Add a saved resume from history (max 5)...</option>
+            </select>
+            <button type="button" class="btn btn-ghost" id="btn-compare-clear">Clear Selection</button>
+          </div>
+          <div class="selected-chips" id="compare-selected-chips"></div>
+        </div>
+      </div>
+
+      <div id="compare-content-container">
+        <div class="card empty-state-card">
+          <h3>Pick at least 2 resumes to compare</h3>
+          <p class="muted">Select candidates from the dropdown above, check multiple rows in <strong>History</strong>, or run the <strong>3-Resume Demo</strong> on the Analyze tab.</p>
+          <button type="button" class="btn btn-primary mt-12" id="btn-compare-demo">Run 3-Resume Demo &amp; Compare</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== CV MAKER TAB ==================== -->
+    <section id="tab-cv-maker" class="tab-panel" role="tabpanel" hidden>
+      <div class="card cv-maker-header">
+        <div class="card-header-row">
+          <div>
+            <h2>CV Maker</h2>
+            <p class="muted">Enter your details to build a clean, ATS-friendly CV. Use Print / Save as PDF to download it.</p>
+          </div>
+          <button type="button" class="btn btn-primary" id="btn-print-cv">Print / Save as PDF</button>
+        </div>
+      </div>
+
+      <div class="cv-maker-layout">
+        <form class="card cv-builder-form" id="cv-builder-form">
+          <h3>Your details</h3>
+          <div class="cv-form-grid">
+            <div class="field-group">
+              <label class="field-label" for="cv-name">Full name</label>
+              <input class="input" id="cv-name" placeholder="e.g., Alex Morgan" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cv-title">Professional title</label>
+              <input class="input" id="cv-title" placeholder="e.g., Software Engineer" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cv-email">Email</label>
+              <input class="input" id="cv-email" type="email" placeholder="alex@example.com" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cv-phone">Phone</label>
+              <input class="input" id="cv-phone" type="tel" placeholder="+1 555 123 4567" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cv-location">Location</label>
+              <input class="input" id="cv-location" placeholder="City, Country" />
+            </div>
+            <div class="field-group">
+              <label class="field-label" for="cv-link">LinkedIn or portfolio</label>
+              <input class="input" id="cv-link" placeholder="linkedin.com/in/alexmorgan" />
+            </div>
+          </div>
+          <div class="field-group mt-12">
+            <label class="field-label" for="cv-summary">Professional summary</label>
+            <textarea class="textarea" id="cv-summary" rows="3" placeholder="Write a short summary of your experience and strengths."></textarea>
+          </div>
+          <div class="field-group mt-12">
+            <label class="field-label" for="cv-experience">Work experience</label>
+            <textarea class="textarea" id="cv-experience" rows="6" placeholder="Senior Developer | Example Company | 2022–Present&#10;• Built and improved ...&#10;&#10;Developer | Another Company | 2019–2022&#10;• Delivered ..."></textarea>
+          </div>
+          <div class="field-group mt-12">
+            <label class="field-label" for="cv-education">Education</label>
+            <textarea class="textarea" id="cv-education" rows="4" placeholder="BSc Computer Science | Example University | 2015–2019"></textarea>
+          </div>
+          <div class="field-group mt-12">
+            <label class="field-label" for="cv-skills">Skills</label>
+            <textarea class="textarea" id="cv-skills" rows="3" placeholder="Python, Flask, SQL, JavaScript, Communication"></textarea>
+          </div>
+          <div class="field-group mt-12">
+            <label class="field-label" for="cv-extras">Projects, certifications, or other details</label>
+            <textarea class="textarea" id="cv-extras" rows="4" placeholder="Project or certification | Short description"></textarea>
+          </div>
+        </form>
+
+        <article class="card cv-preview" id="cv-preview" aria-live="polite">
+          <header class="cv-preview-header">
+            <h1 id="cv-preview-name">Your Name</h1>
+            <p id="cv-preview-title">Professional Title</p>
+            <div id="cv-preview-contact"></div>
+          </header>
+          <div id="cv-preview-sections">
+            <p class="muted cv-preview-empty">Fill in the form to preview your CV.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <!-- Detail Modal for Saved History Reports -->
+  <div class="modal-backdrop" id="report-modal" hidden role="dialog" aria-modal="true" aria-labelledby="report-modal-title">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h3 id="report-modal-title">Saved Resume Report</h3>
+        <button type="button" class="icon-btn" id="btn-close-modal" aria-label="Close report">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+        </button>
+      </div>
+      <div class="modal-body" id="report-modal-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast notifications -->
+  <div class="toast-container" id="toast-container" aria-live="polite"></div>
+
+  <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+</body>
+</html>

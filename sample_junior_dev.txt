@@ -1,0 +1,17 @@
+Arjun Nair
+arjun.nair@example.com
+
+OBJECTIVE
+Enthusiastic graduate looking for a software developer role where I can learn new technologies and grow my career.
+
+EXPERIENCE
+Intern | WebSpark Solutions | 2025
+- Responsible for working on frontend web pages using HTML and CSS.
+- Helped with fixing small bugs and updating documentation.
+- Assisted in team meetings and familiar with Git.
+
+EDUCATION
+B.Sc in Computer Science | Madras University | 2022 - 2025
+
+SKILLS
+HTML, CSS, JavaScript, Python, Git
